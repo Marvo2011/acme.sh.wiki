@@ -1491,6 +1491,438 @@ Let's assume you want to name it 'myapi':
 For more details, please check our sample script: [dns_myapi.sh](https://github.com/Neilpang/acme.sh/blob/master/dnsapi/dns_myapi.sh)
 
 See:  [DNS API Dev Guide](https://github.com/Neilpang/acme.sh/wiki/DNS-API-Dev-Guide)
+## 129. Using the IONOS domain API
+
+Read [Getting Started](https://developer.hosting.ionos.de/docs/getstarted) to learn how to create an API key.
+Export your credentials as environment variables:
+
+```sh
+export IONOS_PREFIX="..."
+export IONOS_SECRET="..."
+```
+
+To issue a certificate, execute:
+```sh
+./acme.sh --issue --dns dns_ionos -d example.com -d www.example.com
+```
+
+To issue a wildcard certificate, execute:
+```sh
+./acme.sh --issue --dns dns_ionos -d example.com -d *.example.com
+```
+
+## 130. Using the Porkbun API
+
+Read [Getting Started](https://porkbun.com/api/json/v3/documentation) to learn how to create an API key.
+Export your credentials as environment variables:
+
+```sh
+export PORKBUN_API_KEY="..."
+export PORKBUN_SECRET_API_KEY="..."
+```
+
+To issue a certificate, execute:
+```sh
+./acme.sh --issue --dns dns_porkbun -d example.com -d www.example.com
+```
+
+To issue a wildcard certificate, execute:
+```sh
+./acme.sh --issue --dns dns_porkbun -d example.com -d *.example.com
+```
+
+## 131. Using the Aurora API
+
+[PCextreme B.V.](https://www.pcextreme.nl/) is a Dutch cloud provider offering cloud services under the family name Aurora. Head over to [DNS & Health Checks > Users](https://cp.pcextreme.nl/auroradns/users) to get your API credentials.
+Export your credentials as environment variables:
+
+```sh
+export AURORA_Key="..."
+export AURORA_Secret="..."
+```
+
+To issue a certificate, execute:
+```sh
+./acme.sh --issue --dns dns_aurora -d example.com -d www.example.com
+```
+
+Please report any issue to https://github.com/acmesh-official/acme.sh/issues/3459
+
+## 132. Using the Azion DNS API
+
+[Azion](https://www.azion.com/) is a Edge Computing Platform to build modern applications at edge. This API reflects the [Intelligent DNS](https://www.azion.com/en/documentation/products/intelligent-dns/) product. Read this [documentation](https://www.azion.com/en/documentation/products/api/v3/) to create an username/password and permissions to use this plugin.
+
+Export your username/password as environment variables:
+```sh
+export AZION_Email="user@example.com"
+export AZION_Password="password"
+```
+
+To issue a certificate, execute:
+```sh
+./acme.sh --issue --dns dns_azion -d example.com -d www.example.com
+```
+
+Please report any issue to https://github.com/acmesh-official/acme.sh/issues/3555
+
+## 133. Using Oracle Cloud Infrastructure DNS
+
+See: <https://github.com/acmesh-official/acme.sh/wiki/Using-Oracle-Cloud-Infrastructure-DNS>
+
+## 134. Utilisation de l'API DNS Hostline Hébergement VPS
+
+Créer un token API sur votre compte [Hostline Hébergement VPS](https://www.hostline.fr).
+
+Ajouter les variables API suivantes :
+```sh
+export HOSTLINE_Token="xxx" (obligatoire)
+export HOSTLINE_Url="https://api.hostline.fr" (optionnel)
+export HOSTLINE_Ttl="60" ttl custom record (optionnel)
+```
+
+Pour générer un certificat exécuter la commande correspondante à votre cas :
+```sh
+./acme.sh --issue --dns dns_hostline -d www.example.com # simple domain
+./acme.sh --issue --dns dns_hostline -d example.com -d www.example.com # multi domain
+./acme.sh --issue --dns dns_hostline -d example.com -d *.example.com # wildcard
+```
+
+Les variables `HOSTLINE_Token`, `HOSTLINE_Url` (optionnel) et `HOSTLINE_Ttl` (optionnel) doivent être définies dans le fichier `/root/.acme.sh/account.conf`.
+
+Si vous rencontrez un problème sur l'API Hostline Hébergement VPS, merci de rapporter votre problème sur le lien suivant : [https://github.com/acmesh-official/acme.sh/issues/3675](https://github.com/acmesh-official/acme.sh/issues/3675)
+
+
+## 135. Use Veesp domain API
+
+[Veesp](https://veesp.com/) offers HTTP REST [API](https://secure.veesp.com/userapi#dns-82) to manage vital details of account and services like DNS. Your standard login credentials is needed:
+
+```sh
+export VEESP_User="username@domain.com"
+export VEESP_Password="password"
+```
+
+To issue a cert:
+```sh
+./acme.sh --issue --dns dns_veesp -d example.com -d www.example.com
+```
+
+The `VEESP_User` and `VEESP_Password` will be saved in `~/.acme.sh/account.conf` and will be reused when needed.
+
+Please report any issue to [https://github.com/acmesh-official/acme.sh/issues/3712](https://github.com/acmesh-official/acme.sh/issues/3712)
+
+## 136. Use cPanel DNS systems
+
+First you need to log into the cPanel interface and generate an API key for your account (under Security -> Manage API Tokens).
+Then set your username, api token and hostname:
+
+```sh
+export cPanel_Username=username
+export cPanel_Apitoken=apitoken
+export cPanel_Hostname=https://hostname:port
+```
+example
+
+```sh
+export cPanel_Username=myadminuseratnordicway
+export cPanel_Apitoken=CXJ8HRXFNS363RQ71Z51TKM9KTHRFZVE
+export cPanel_Hostname=https://cp04.nordicway.dk:2083
+```
+
+Ok, let's issue a cert now:
+```sh
+./acme.sh --issue --dns dns_cpanel -d example.com -d www.example.com
+```
+
+(see https://api.docs.cpanel.net/cpanel/introduction/#cpanel-or-webmail-session-url-1 regarding cPanel ports)
+
+The `cPanel_Username`, `cPanel_Apitoken` and `cPanel_Hostname` will be saved in `~/.acme.sh/account.conf` and will be reused when needed.
+
+Please report any issue to [https://github.com/acmesh-official/acme.sh/issues/3732](https://github.com/acmesh-official/acme.sh/issues/3732)
+
+## 137. Use ISPMan domain API
+
+!!! IMPORTANT: Make sure the verson of ISPMan supports TXT records !!!
+
+The `dns_ispman.sh` api Adds & Deletes domain TXT records by authenticating into the [ISPMan](http://ispman.sourceforge.net/) Customer Control Panel and executing related HTTP POST & GET requests.
+
+The `dns_ispman.sh` api requires your `<domain>` and `<passwd>` for authentication:
+```sh
+export ISPMan_Username=<domain>
+export ISPMan_Password=<passwd>
+```
+
+The `ISPMan_Username` and `ISPMan_Password` will be saved in `$LE_WORKING_DIR/account.conf` and will be reused for certificate renewals.
+
+Ok, let's issue a cert:
+
+```sh
+./acme.sh --issue --dns dns_ispman -d example.com -d *.example.com
+```
+
+Please report bugs to [https://github.com/acmesh-official/acme.sh/issues/3751](https://github.com/acmesh-official/acme.sh/issues/3751)
+
+## 138. Use dnsHome.de DNS API
+
+```sh
+export DNSHOME_Subdomain=""
+export DNSHOME_SubdomainPassword=""
+```
+
+Ok, let's issue a cert now:
+```sh
+./acme.sh --issue --dns dns_dnshome -d subdomain.ddnsdomain.tld
+```
+
+The `DNSHOME_Subdomain` and `DNSHOME_SubdomainPassword` will be saved in the domain conf and will be reused when needed.
+
+Please report any issue to [https://github.com/acmesh-official/acme.sh/issues/3819](https://github.com/acmesh-official/acme.sh/issues/3819)
+
+## 139. Use mythic-beasts.com DNS API
+
+First obtain you API key from the control panel.
+
+```sh
+export MB_AK="Key"
+export MB_AS="Secret"
+```
+
+Ok, let's issue a cert now:
+```sh
+./acme.sh --issue --dns dns_mythic_beasts --domain example.com
+```
+
+The credentials will be saved in `~/.acme.sh/account.conf` and will be reused when needed.
+
+Please report any issue to [https://github.com/acmesh-official/acme.sh/issues/3848](https://github.com/acmesh-official/acme.sh/issues/3848)
+
+
+## 140. Use s-dns.de API
+
+First generate your dns zone key. Open your existing nameserver entry, click on [Passwort für dynamic DNS generieren] and save your zone. This generates a new key for your zone. 
+
+```sh
+export SDNS_ZONE_KEY="Key"
+```
+
+Ok, let's issue a cert now:
+```sh
+./acme.sh --issue --dns dns_sdns --domain example.com
+```
+
+S-dns nameservers use anycast. It is therefore possible that the server next to your location already provides the new record, while the CA reaches another one that does not have the TXT record yet. To avoid such timing errors the dnssleep flag can be set to a value of 240 seconds.
+
+```sh
+./acme.sh --issue --dns dns_sdns --domain example.com --dnssleep 240
+```
+
+## 141. Using the united-domains reselling DNS API
+
+Create an account at [ud reselling](https://www.ud-reselling.com/).
+
+There is no option to use an API key, so you just need to set your credentials as environment variables:
+
+```sh
+export UDR_USER="..."
+export UDR_PASS="..."
+```
+
+To issue a certificate, execute:
+```sh
+./acme.sh --issue --dns dns_udr -d example.com -d www.example.com
+```
+
+To issue a wildcard certificate, execute:
+```sh
+./acme.sh --issue --dns dns_udr -d example.com -d *.example.com
+```
+
+The `UDR_USER` and `UDR_PASS` will be saved in `~/.acme.sh/account.conf` and will be reused when needed.
+
+## 142. Using the curanet DNS API
+
+Login to your curanet account, create a new API Application, and use client_id and secret as shown below
+
+```sh
+export CURANET_AUTHCLIENTID="..."
+export CURANET_AUTHSECRET="..."
+```
+
+To issue a certificate, execute:
+```sh
+./acme.sh --issue --dns dns_curanet -d example.com -d www.example.com
+```
+
+To issue a wildcard certificate, execute:
+```sh
+./acme.sh --issue --dns dns_curanet -d example.com -d *.example.com
+```
+
+The `CURANET_AUTHCLIENTID` and `CURANET_AUTHSECRET` will be saved in `~/.acme.sh/account.conf` and will be reused when needed.
+
+## 143. Use ArtFiles.de DNS API
+
+First, verify that API access is already enabled:
+1. Go to ArtFiles.de's **DCP** (Domain Control Panel).
+2. Click **Passwords** in the left menu.
+3. To the menu's right, the drop-down menu for **Active** is either `active` or `inactive`.
+4. If **Active** is already set to `active`, skip this step. Otherwise, enter your desired password into both text boxes, save it somewhere else (e. g. Firefox, KeePass, etc.) & click **Apply** below.
+5. Copy **User name**'s value, i. e. the one that starts with `api` & then continues with your account number which is something like `a12345678`.
+
+Export `AF_API_Username` & `AF_API_Password` only once (saved into domain's config file upon 1st successful script run):
+```sh
+export AF_API_Username="api12345678"
+export AF_API_Password="apiPassword"
+```
+
+To issue a certificate, execute:
+```sh
+./acme.sh --issue --dns dns_artfiles -d yourDomain.tld
+```
+To issue a wildcard certificate, execute:
+```sh
+./acme.sh --issue --dns dns_artfiles -d yourDomain.tld -d *.yourDomain.tld
+```
+
+Please report any issue at [Eagle3386/acme.sh/issues](https://github.com/Eagle3386/acme.sh/issues).
+
+## 144. Use Geoscaling.com DNS2
+
+Create an account at [Geoscaling](https://www.geoscaling.com/).
+
+Set your credentials as environment variables:
+
+```sh
+export GEOSCALING_Username="..."
+export GEOSCALING_Password="..."
+```
+
+To issue a certificate, execute:
+```sh
+./acme.sh --issue --dns dns_geoscaling -d example.com -d www.example.com
+```
+
+To issue a wildcard certificate, execute:
+```sh
+./acme.sh --issue --dns dns_geoscaling -d example.com -d '*.example.com'
+```
+
+The `GEOSCALING_Username` and `GEOSCALING_Password` will be saved in `~/.acme.sh/account.conf` and will be reused when needed.
+Report bugs [at this issue](https://github.com/acmesh-official/acme.sh/issues/3969).
+
+## 145. Use fornex.com API
+
+Get an API key in your fornex.com account page. Then
+
+```sh
+export FORNEX_API_KEY="Key"
+```
+
+To issue a cert, run command:
+```sh
+./acme.sh --issue --dns dns_fornex -d example.com
+```
+To issue a wildcard certificate, execute:
+```sh
+./acme.sh --issue --dns dns_fornex -d example.com -d '*.example.com'
+```
+
+## 146. Use DNS.Services API
+
+Use your credentials
+
+    export DnsServices_Username=user@example.com
+    export DnsServices_Password=YouPassword
+
+
+To issue a cert, run command:
+
+    ./acme.sh --issue --dns dns_dnsservices -d example.com
+
+
+To issue a wildcard certificate, run command:
+
+    ./acme.sh --issue --dns dns_dnsservices -d example.com -d '*.example.com'
+
+## 147. Use Nodion DNS API
+
+You are able to create a free account on [app.nodion.com](https://app.nodion.com) and add an API key used by acme.sh by visiting the [settings page](https://app.nodion.com/user/security). Please take this token and set it as env variable.
+
+```sh
+export NODION_API_KEY="Token"
+```
+To issue a certificate, execute:
+
+```sh
+acme.sh --issue --dns dns_nodion -d example.com
+```
+
+To issue a wildcard certificate, execute:
+
+```sh
+acme.sh --issue --dns dns_nodion -d *.example.com
+```
+
+## 148. Use dns.la API
+
+Use your credentials
+
+    export LA_Id="appid"
+    export LA_Key="apikey"
+
+
+To issue a cert, run command:
+
+    ./acme.sh --issue --dns dns_la -d example.com
+
+
+To issue a wildcard certificate, run command:
+
+    ./acme.sh --issue --dns dns_la -d example.com -d *.example.com
+
+## 149. Use Yandex Cloud DNS API
+
+Create a new service account with role `dns.editor` and [create authorized key](https://cloud.yandex.com/en-ru/docs/iam/operations/authorized-key/create) for him.
+
+Required parameters:
+```sh
+export YC_Folder_ID="YC Folder ID"
+export YC_SA_ID="Service Account ID"
+export YC_SA_Key_ID="Service Account IAM Key ID"
+# You need use YC_SA_Key_File_PEM_b64 or YC_SA_Key_File_Path
+export YC_SA_Key_File_PEM_b64="Base64 content of private.key"
+export YC_SA_Key_File_Path="/path/to/private.key"
+```
+
+Optional parameters:
+```sh
+export YC_Zone_ID="DNS Zone ID"
+```
+
+Now you cann issue a cert:
+
+```sh
+./acme.sh --issue --dns dns_yc -d example.com -d www.example.com
+```
+
+Both, `YC_Folder_ID`, `YC_SA_ID`, `YC_SA_Key_ID`, `YC_SA_Key_File_PEM_b64` or `YC_SA_Key_File_Path` and `YC_Zone_ID` will be saved in `~/.acme.sh/account.conf` and will be reused when needed.
+
+## 150. Use Bunny DNS API to automatically issue cert
+
+Find your API key at https://panel.bunny.net/account
+Then export the key:
+
+```sh
+export BUNNY_API_KEY="your-api-key-goes-here"
+```
+
+Then you can issue a cert:
+```sh
+./acme.sh --issue --dns dns_bunny -d example.com -d www.example.com
+```
+
+The `BUNNY_API_KEY` will be saved in `~/.acme.sh/account.conf` and will be reused when needed.
+
+If you find any bugs with the Bunny DNS API integration, please report them here: https://github.com/Neilpang/acme.sh/issues/4296
 
 ## 151. Use Selfhost DNS API
 
