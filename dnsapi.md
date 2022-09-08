@@ -1473,24 +1473,820 @@ If you find any bugs of NLnetLabs NSD dns API, please report here: https://githu
 
 
 
-# ##################
-# Use custom API
 
-If your API is not supported yet, you can write your own DNS API.
+## 87. Use the RcodeZero API to automatically issue cert
 
-Let's assume you want to name it 'myapi':
+First you need to login to your RcodeZero account, enable the REST API and generate an ACME API token (only the ACME API token will work wih acme.sh. It has limited access and could only be used to add/remove challenges to the zones).
 
-1. Create a bash script named `~/.acme.sh/dns_myapi.sh`,
-2. In the script you must have a function named `dns_myapi_add()` which will be called by acme.sh to add the DNS records.
-3. Then you can use your API to issue cert like this:
+https://my.rcodezero.at/enableapi
 
 ```sh
-./acme.sh --issue --dns dns_myapi -d example.com -d www.example.com
+export RCODE0_API_TOKEN="acme_1232342342343OEH1G1gDcKNMsN7mx9EZgSU6AX79u5KRSxWnC"
 ```
 
-For more details, please check our sample script: [dns_myapi.sh](https://github.com/Neilpang/acme.sh/blob/master/dnsapi/dns_myapi.sh)
+Ok, let's issue a cert now:
+```sh
+./acme.sh --issue --dns dns_rcode0 -d example.com -d www.example.com
+```
 
-See:  [DNS API Dev Guide](https://github.com/Neilpang/acme.sh/wiki/DNS-API-Dev-Guide)
+The `RCODE0_API_TOKEN` will be saved in `~/.acme.sh/account.conf` and will be reused when needed.
+
+The RcodeZero API driver supports two addtional environment variables
+```sh
+export RCODE0_URL=https://my.rcodezero.at
+```
+Use a different RcodeZero API Endpoint (e.g. the RcodeZero Testsystem)
+```sh
+export RCODE0_TTL=60
+```
+Use a different TTL for the generated records
+
+If you find any bugs, please report here:
+
+https://github.com/Neilpang/acme.sh/issues/2490
+
+## 88. Use MailinaBox
+
+Use the MailinaBox (MIAB) Custom DNS REST API interface to MIAB DNS. You only need to set your MIAB login credentials and the fully qualified domain name of the MIAB Server. Suggest single quote over double quote to ensure characters are not interpreted by the shell - important for passwords.
+
+```sh
+export MIAB_Username='your_MIAB_admin_username'
+export MIAB_Password='your_MIAB_admin_password'
+export MIAB_Server='FQDN_of_your_MIAB_Server'
+```
+
+To issue a cert:
+```sh
+./acme.sh --issue --dns dns_miab -d example.com -d www.example.com
+```
+
+The `MIAB_Username`, `MIAB_Password` and `MIAB_Server` will be saved in `~/.acme.sh/account.conf` and will be reused when needed.
+
+If you find any bugs, please report here:
+
+https://github.com/Neilpang/acme.sh/issues/2550
+
+
+
+
+## 89. Use nic.ru DNS
+You need to login to nic.ru account and register your application [here](https://www.nic.ru/manager/oauth.cgi?step=oauth.app_register).
+
+You need to define the following environment variables befor issuing a cert: 
+* `NIC_Username` - login for site `nic.ru` in form `000000/NIC-D`
+* `NIC_Password` - password for site `nic.ru`. It may be administrative or technical password ([details](https://www.nic.ru/help/use-of-administrative-and-technical-passwords-according-to-the-agreement_6148.html))
+* `NIC_ClientID` - your application identifier ([details](https://www.nic.ru/help/oauth-server_5809.html))
+* `NIC_ClientSecret` - your application secret
+* _`NIC_Token` is base64 encoded string `<client_id>:<client_secret>`. **This variable is deprecated**. It is used for backward compatibility. If NIC_ClientID and NIC_ClientSecret are not defined, then they are calculated using old NIC_Token variable._
+
+```bash
+export NIC_Username='000000/NIC-D'
+export NIC_Password='xxxxxxxx'
+export NIC_ClientID='xxxxxxxx'
+export NIC_ClientSecret='xxxxxxxx'
+```
+
+To issue a cert:
+```bash
+./acme.sh --issue --dns dns_nic -d domain.com -d www.domain.com
+```
+The NIC_Username, NIC_Password, NIC_ClientID and NIC_ClientSecret will be saved in ~/.acme.sh/account.conf and will be reused when needed.
+
+If you find any bugs, please report here:
+
+https://github.com/Neilpang/acme.sh/issues/2547
+
+Docs: 
+* https://www.nic.ru/help/upload/file/API_DNS-hosting-en.pdf
+* https://www.nic.ru/help/oauth-server_5809.html
+
+## 90. Use Leaseweb.com domain API to automatically issue cert
+
+First you need to login to your Leaseweb account to get your API Key.
+
+```sh
+export LSW_Key="safas-3fs3sd-34sdf-safss"
+```
+
+Ok, let's issue a cert now:
+```sh
+./acme.sh --issue --dns dns_leaseweb -d example.com -d www.example.com
+```
+
+The `LSW_Key` will be saved in `~/.acme.sh/account.conf` and will be reused when needed.
+
+If you find any bugs, please report here: https://github.com/Neilpang/acme.sh/issues/2558
+
+
+## 91. Use variomedia.de domain API to automatically issue cert
+
+First you need to obtain your API Key from variomedia's customer support.
+
+```sh
+export VARIOMEDIA_API_TOKEN="sdfsdfsdfljlbjkljlkjsdfoiwjesdfsdfsdfljlbjkljlkjsdfoiwje"
+```
+
+Ok, let's issue a cert now:
+```sh
+./acme.sh --issue --dns dns_variomedia -d example.com -d www.example.com
+```
+
+The `VARIOMEDIA_API_TOKEN` will be saved in `~/.acme.sh/account.conf` and will be reused when needed.
+
+If you find any bugs, please report here: https://github.com/Neilpang/acme.sh/issues/2564
+
+
+## 92. Use Plesk XML API to automatically issue cert
+
+Before using the module, you must set your Plesk user name and password, and the address of your Plesk XML API (sometimes called a URI, URL or web link). The URI usually looks similar to this:
+
+```
+https://address-of-my-plesk-server.net:8443/enterprise/control/agent.php
+```
+
+All commands are CASE SENSITIVE:
+
+```sh
+export pleskxml_uri="address of my Plesk server's API"
+export pleskxml_user="my plesk username"
+export pleskxml_pass="my plesk password"
+```
+
+Ok, let's issue a cert now:
+```sh
+./acme.sh --issue --dns dns_pleskxml -d example.com -d www.example.com
+```
+
+The `pleskxml_uri`, `pleskxml_user` and `pleskxml_pass` will be saved in `~/.acme.sh/account.conf` and reused when needed.
+
+If you find any bugs, please report here: https://github.com/Neilpang/acme.sh/issues/2577
+
+## 93. Use PDNS Manager API
+
+[PDNS Manager](https://pdnsmanager.org/) is a web frontend for [Power DNS](https://www.powerdns.com/).
+
+This script uses PDNS Manager API and its "[Update via GET request](https://pdnsmanager.org/documentation/api/)" method. So only single record update possible and no wildcards, for now.
+
+```sh
+export PDNS_MANAGER_URL=https://mypdnsmanagerurl.nx
+export PDNS_MANAGER_RECORDID=<record id>
+export PDNS_MANAGER_PASSWORD=<record password>
+```
+
+* Add your domain to PDNS Manager.
+* [Create a password](https://pdnsmanager.org/documentation/api/) for your record.
+
+Then issue a new certificate:
+
+```sh
+./acme.sh --issue -d example.com --dns dns_pdnsmanager
+```
+
+## 94. Use Misaka.io domain API
+
+Get your API token at https://console.misaka.io/settings
+
+```sh
+export Misaka_Key="sdfsdfsdfljlbjkljlkjsdfoiwje"
+```
+
+To issue a cert:
+```sh
+./acme.sh --issue --dns dns_misaka -d example.com -d www.example.com
+```
+
+## 95. Use easyDNS.net API to automatically issue a cert
+You need to sign up for API access [here](https://cp.easydns.com/manage/security/api/signup.php) or select 'User' -> 'Security' from the top menu and select 'signup' in the 'easyDNS REST API' section after logging in to your account.
+API Docs: https://sandbox.rest.easydns.net:3001/
+
+Note that initially you are only granted API access to a sandbox environment, not your live DNS settings.
+
+```sh
+export EASYDNS_Token="xxxxxxxxxxxxxxx.xxxxxxxx"
+export EASYDNS_Key="apixxxxxxxxxxxxxx.xxxxxxxx"
+```
+
+
+Ok, let's issue a cert now:
+```sh
+./acme.sh --issue --dns dns_easydns -d example.com -d www.example.com
+```
+The `EASYDNS_Token` and `EASYDNS_Key` will be saved in `~/.acme.sh/account.conf` and will be reused when needed.
+
+If you find any bugs, please report here:
+
+https://github.com/acmesh-official/acme.sh/issues/2647
+
+## 96. Use CloudDNS API to automatically issue a cert
+Docs: https://github.com/vshosting/clouddns
+
+```sh
+export CLOUDDNS_EMAIL="email@example.com"
+export CLOUDDNS_PASSWORD="xxxxxxxx"
+export CLOUDDNS_CLIENT_ID="xxxxxxxxxxxxxxxxxxxx"
+```
+
+Ok, let's issue a cert now:
+```sh
+./acme.sh --issue --dns dns_clouddns -d example.com -d www.example.com
+```
+The `CLOUDDNS_EMAIL`, `CLOUDDNS_PASSWORD` and `CLOUDDNS_CLIENT_ID` will be saved in `~/.acme.sh/account.conf` and will be reused when needed.
+
+If you find any bugs, please report here:
+
+https://github.com/Neilpang/acme.sh/issues/2699
+
+## 97. Use dynv6 API to automatically issue a cert
+This uses the [dynv6 SSH API](https://dynv6.com/docs/apis) to issue the certificate. You will need a ssh key to authenticate. You can specify your own key with `export KEY="path/to/keyfile"` or if no key is specified one will be created for you which you will have to add [here](https://dynv6.com/keys). In both cases the path to the keyfile will be saved for reuse. 
+
+Alternatively you can use the [HTTP REST API](https://dynv6.github.io/api-spec/). For this you will need a HTTP Token, which you can generate from the [dynv6 website](https://dynv6.com/keys). Use it with `export DYNV6_TOKEN="value"`.
+
+If both a SSH Key and a HTTP Token are specified the REST API will be used.
+
+To issue a cert use:
+```sh
+./acme.sh --issue --dns dns_dynv6 -d www.example.dynv6.net
+```
+If you find any bugs, please report here:  
+https://github.com/acmesh-official/acme.sh/issues/2702
+
+## 98. Use All-Inkl.com domain API to automatically issue cert
+
+You need your login credentials for All-Inkl (https://kas.all-inkl.com).
+```sh
+export KAS_Login="....."
+export KAS_Authtype="sha1"
+export KAS_Authdata="....."
+```
+Now you are able to issue a cert:
+```sh
+./acme.sh --issue --dns dns_kas -d example.com -d www.example.com
+```
+The `KAS_Login`, `KAS_Authtype` and `KAS_Authdata` will be saved in `~/.acme.sh/account.conf` and will be reused when needed.
+
+## 99. Use Constellix domain API
+
+Get your API credentials at https://manage.constellix.com/users
+
+```sh
+export CONSTELLIX_Key="XXX"
+export CONSTELLIX_Secret="XXX"
+```
+
+To issue a cert:
+```sh
+./acme.sh --issue --dns dns_constellix -d example.com -d www.example.com
+```
+
+The `CONSTELLIX_Key` and `CONSTELLIX_Secret` will be saved in `~/.acme.sh/account.conf` and will be reused when needed.
+
+## 100. Use Namemaster domain API
+
+Get your API credentials at https://namemaster.de DNS/API 
+
+```sh
+export NM_user="XXX"
+export NM_sha256="XXX"
+```
+
+To issue a cert:
+```sh
+./acme.sh --issue --dns dns_nm -d example.com -d www.example.com
+```
+
+The `NM_user` and `NM_sha256` will be saved in `~/.acme.sh/account.conf` and will be reused when needed.
+
+## 101. Use HostingUkraine domain API
+
+How get your API credentials: https://api.adm.tools/osnovnie-polozheniya/dostup-k-api/
+
+```
+# Your login:
+HostingUkraine_Login="XXX"
+# Your api token:
+HostingUkraine_Token="XXX"
+```
+
+To issue a cert:
+```sh
+./acme.sh --issue --dns dns_hostingukraine -d yourdomain.com -d www.yourdomain.com
+```
+To issue a wildcard cert: 
+```sh
+./acme.sh --issue --dns dns_hostingukraine -d yourdomain.com -d '*.yourdomain.com' 
+```
+
+The `HostingUkraine_Login` and `HostingUkraine_Token` will be saved in `~/.acme.sh/account.conf` and will be reused when needed.
+
+## 102. Use ArvanCloud domain API
+
+Get your API token at https://npanel.arvancloud.com/profile/api-keys
+
+```sh
+export Arvan_Token="fsdasdfsdfljlbjkljlkjsdfoiwje"
+```
+
+To issue a cert:
+```sh
+./acme.sh --issue --dns dns_arvan -d example.com -d www.example.com
+```
+
+The `Arvan_Token` will be saved in `~/.acme.sh/account.conf` and will be reused when needed.
+
+## 103. Use Joker.com domain API
+
+You must activate Dynamic DNS in Joker.com DNS configuration first. Username and password below refer to Dynamic DNS authentication, not your Joker.com login credentials. See https://joker.com/faq/content/11/427/en/what-is-dynamic-dns-dyndns.html.
+
+**NOTE:** This script does not support wildcard certificates, because Joker.com API does not support adding two TXT records with the same subdomain. Adding the second record will overwrite the first one. See https://joker.com/faq/content/6/496/en/let_s-encrypt-support.html:
+> ... this request will replace all TXT records for the specified label by the provided content...
+
+Report bugs to https://github.com/acmesh-official/acme.sh/issues/2840
+
+```sh
+export JOKER_USERNAME="xxxx"
+export JOKER_PASSWORD="xxxx"
+```
+
+To issue a cert:
+```sh
+./acme.sh --issue --dns dns_joker -d example.com
+```
+
+The `JOKER_USERNAME`  and `JOKER_PASSWORD` will be saved in `~/.acme.sh/account.conf` and will be reused when needed.
+
+## 104. Use 1984Hosting domain API
+
+[1984Hosting](https://1984hosting.com/) does not provide an API to update DNS records 
+(other than IPv4 and IPv6 dynamic DNS addresses). The `acme.sh` plugin therefore 
+retrieves and updates domain TXT records by logging into the 1984Hosting 
+website to read the HTML and posting updates as HTTP. The plugin needs to 
+know your username and password for the 1984Hosting website.
+
+```sh
+export One984HOSTING_Username=<your_username>
+export One984HOSTING_Password=<your_password>
+```
+
+You need only provide this the first time you run the `acme.sh` client with 1984Hosting 
+validation and then again whenever you change your password at the 1984Hosting site. 
+The `acme.sh` 1984Hosting plugin does not store your username or password, 
+but rather saves an authentication token returned by 1984Hosting 
+in `~/.acme.sh/account.conf` and reuses it when needed.
+
+Ok, let's issue a cert now:
+
+```sh
+./acme.sh --issue --dns dns_1984hosting -d example.com -d *.example.com
+```
+
+If you have any issues with 1984Hosting DNS API please report them [here](https://github.com/Neilpang/acme.sh/issues/2851).
+
+## 105. Use Aruba domain API
+
+Get your api token following instruction here at https://admin.arubabusiness.it/DashBoard/WebApiGuide.aspx
+```sh
+export ARUBA_TK="sdfsdfsdfljlbjkljlkjsdfoiwje" #ARUBA API Token
+export ARUBA_AK="xxxxxxxxxxxxx" #ARUBA Username
+export ARUBA_AS="xxxxxxxxxxxxx" #ARUBA Password
+```
+Ok, let's issue a cert now:
+```sh
+./acme.sh --issue --dns dns_aruba -d example.com -d www.example.com
+```
+
+If you find any bugs, please report here:
+https://github.com/JTrotta/acme.sh/issues
+
+
+## 106. Use TransIP domain API:
+
+First you need to login to your TransIP account to get your [private key](https://www.transip.nl/cp/account/api/).
+```sh
+export TRANSIP_Username="MyUserName"
+export TRANSIP_Key_File="private_key"
+```
+Note: TransIP is rather slow, so adding a --dnssleep of 300 might be adviced.
+Note 2: if the DNS fails with something like
+```
+Please refer to https://curl.haxx.se/libcurl/c/libcurl-errors.html for error code: 60
+== Info: SSL certificate problem: unable to get local issuer certificate
+```
+Than maybe the root CA of TransIP is NOT in your cacerts.
+You can check this manually with
+```
+curl -vvI https://api.transip.nl
+```
+Currently, the root CA of TransIP is COMODO_RSA_Certification_Authority.crt
+you can add this trusted root CA with
+```
+--ca-bundle COMODO_RSA_Certification_Authority.crt
+```
+
+This script will create a new access token with a default lifetime of 30 minutes. Note that these tokens are by default IP-whitelisted and will not work if your IP is not whitelisted in the Transip control panel.
+
+To issue a cert:
+```sh
+./acme.sh --issue --dns dns_transip --dnssleep 300 -d example.com -d www.example.com
+```
+
+## 107. Use dyndnsfree.de API
+
+```sh
+export DF_user="XXX"
+export DF_password="XXX"
+```
+
+To issue a cert:
+```sh
+./acme.sh --issue --dns dns_df -d example.com -d www.example.com
+```
+
+The `df_user` and `df_password` will be saved in `~/.acme.sh/account.conf` and will be reused when needed.
+
+## 108. Use Njalla API
+
+```sh
+export NJALLA_Token="XXX"
+```
+
+To issue a cert:
+```sh
+./acme.sh --issue --dns dns_njalla -d example.com -d www.example.com
+```
+
+Please report any bugs here: https://github.com/acmesh-official/acme.sh/issues/2913
+
+
+## 109. Use Vercel API
+
+Obtain an account token from https://vercel.com/account/tokens.
+
+```sh
+export VERCEL_TOKEN="sdfsdfsdfljlbjkljlkjsdfoiwje"
+```
+
+To issue a cert:
+```sh
+./acme.sh --issue --dns dns_vercel -d example.com -d www.example.com
+```
+
+
+## 110. Use Hetzner DNS API
+
+First you need to create/obtain API tokens on your [Hetzner DNS console](https://dns.hetzner.com/settings/api-token).
+
+```sh
+export HETZNER_Token="somelongrandomstring"
+```
+
+Ok, let's issue a cert now:
+```sh
+./acme.sh --issue --dns dns_hetzner -d example.com -d www.example.com
+```
+
+The `HETZNER_Token` settings will be saved in `[acme.sh-config-home-path]/account.conf`
+ and will be reused when needed.
+The domain(s) zone_id(s) will be saved in `CERT_HOME/[domain]/[domain].conf` 
+in order to avoid multiple `get_zone_id` requests two months later. 
+
+> If you're not already using the new "gases" name servers (hydrogen, oxygen and helium)
+> don't forget to change the domain's whois ns section to them and wait about 24-48 Hours.
+> See [Hetzner wiki](https://docs.hetzner.com/dns-console/dns/general/what-has-changed).
+
+## 111. Use kapper.net DNS API
+Contact kapper.net support via support@kapper.net to get your kapper.net DNS Panel API Key and Secret.
+
+For initialzation call following in commandline
+```sh
+export KAPPERNETDNS_Key="yourKAPPERNETapikey"
+export KAPPERNETDNS_Secret="yourKAPPERNETapisecret"
+```
+
+You can start the acme.sh with following parameters for testing
+
+```sh
+./acme.sh --issue --dns dns_kappernet -d <example.com> 
+
+or for a wildcertificate
+
+./acme.sh --issue --dns dns_kappernet -d <example.com> -d *.<example.com> 
+
+```
+Please replace "<example.com>" with the name of the domain you wish to create a certificate for.
+
+After the test you can replace your kapper.net DNS Panel API Key and Secret, it is stored in ~/.acme.sh/account.conf.
+
+For repeated calls use
+```sh
+./acme.sh --issue --dns dns_kappernet -d <example.com>
+```
+
+## 112. Use Wedos API
+
+First create your WAPI password and add your IP address to access list at customer portal. For more info visit, [https://kb.wedos.com/en/kategorie/wapi-api-interface/](https://kb.wedos.com/en/kategorie/wapi-api-interface/)
+
+Set variables:
+
+```sh
+export WEDOS_User='xxx@xxx.xx'
+export WEDOS_Pass='xxx123'
+or use sha1 hash of WEDOS_Pass directly
+export WEDOS_Hash='xxxxxxxxxx'
+```
+
+Issue your certs:
+```sh
+./acme.sh --issue --dns dns_wedos -d xxx.xx -d www.xxx.xx
+```
+
+WEDOS_User and WEDOS_Hash will be stored in `~/.acme.sh/account.conf` and will be reused when needed.
+
+## 113. Use Shellrent API
+
+Shellrent API offers one method to automatically issue certs.
+
+First you need to login to your Shellrent account to get your API key.
+In order to use the token, you need to authorize your IP to have access to it.
+More Info on https://api.shellrent.com and https://guide.shellrent.com
+```sh
+export SH_Username="usrXXXX"
+export SH_Token="sdfsdfsdfljlbjkljlkjsdfoiwje"
+```
+
+Alternatively, if the certificate only covers a single zone, you can speed up the process by specify the SH_Domain_ID directly:
+
+```sh
+export SH_Username="usrXXXX"
+export SH_Token="sdfsdfsdfljlbjkljlkjsdfoiwje"
+export SH_Domain_ID="xxxxxxxxxxxxx"
+```
+Let's issue a cert now:
+
+```sh
+./acme.sh --issue --dns dns_shellrent -d example.com -d www.example.com
+```
+The SH_Username and SH_Token and SH_Domain_ID will be saved in ~/.acme.sh/account.conf and will be reused when needed.
+
+## 114. Use OpenStack domain API
+
+This provider supports [OpenStack Designate](https://docs.openstack.org/designate)
+for creating DNS records.
+
+Report any issues to https://github.com/acmesh-official/acme.sh/issues/3054
+
+This provider requires the OpenStack Client (python-openstackclient) and
+Designate client (python-designateclient) be installed and available in your path.
+
+It also requires you use Keystone V3 credentials, which can be either password or
+application credentials provided as environment variables. Any other
+authentication method will not save your credentials for renewal.
+
+You will most likely want to source your OpenStack RC file to set your environment variables:
+
+```
+. openrc.sh
+```
+or manually like:
+```sh
+export OS_AUTH_URL=https://keystone.example.com:5000/
+export OS_USERNAME=<username>
+export OS_PASSWORD=<password>
+export OS_PROJECT_NAME=<project name>
+export OS_PROJECT_DOMAIN_NAME=Default
+export OS_USER_DOMAIN_NAME=Default
+```
+
+To issue a cert:
+```sh
+./acme.sh --issue --dns dns_openstack -d example.com
+```
+
+Your OpenStack credentials will be saved to `~/.acme.sh/account.conf` and reused on renewal.
+
+## 115. Use Netlify API
+
+1. Generate a Personal Access Token at https://app.netlify.com/user/applications
+
+2. Set your token for use with
+
+```sh
+export NETLIFY_ACCESS_TOKEN='arstdhneioqwfpgjluyzxcvbkm'
+```
+
+3.  Issue a cert with:
+
+```sh
+./acme.sh --issue --dns dns_netlify -d example.com -d www.example.com
+```
+
+[Report a Netlify-related Bug](https://github.com/acmesh-official/acme.sh/issues/3088)
+
+## 116. Use Akamai Edge DNS API
+
+This provider supports the [Akamai Edge DNS](https://developer.akamai.com/api/cloud_security/edge_dns_zone_management/v2.html) API for creating DNS records.
+
+Report any issues to https://github.com/acmesh-official/acme.sh/issues/3157
+
+This provider requires Akamai Open Edgegrid Credentials with EdgeDNS API access authorization. To create and establish your Akamai OPEN CREDENTIALS, see the [authorization](https://developer.akamai.com/legacy/introduction/Prov_Creds.html) and [credentials](https://developer.akamai.com/legacy/introduction/Conf_Client.html) sections of the Akamai Developer Get Started guide.
+
+The Akamai Open Edgegrid credentials must be specified as environment variables as follows:
+```sh
+export AKAMAI_CLIENT_TOKEN=<akamai edgegrid client token>
+export AKAMAI_ACCESS_TOKEN=<akamai edgegrid access token>
+export AKAMAI_CLIENT_SECRET=<akamai edgegrid client secret>
+export AKAMAI_HOST=<akamai edgegrid api host>
+```
+
+To issue a cert:
+```sh
+./acme.sh --issue --dns dns_edgedns -d example.com
+```
+
+Your Akamai Edgegrid credentials will be saved to `~/.acme.sh/account.conf` and reused on renewal.
+
+## 117. Use WEDOS DNS API
+WEDOS DNS provider comes from Czech Republic. DNS API implementation for WEDOS require your WEDOS's account to allow WAPI interface. You have to login to WEDOS administration, in setting allow WAPI interface (in days when this manual were written it was for free completelly). Configure WAPI interface to XML interface and register the IP addresses (IPv4 and IPv6) of the server where you plan to use acme.sh. That is from the manual side.
+
+By doing this setting you should have WEDOS web account username and configured WAPI password. This must be configured to your acme.sh account in the first execution of acme.sh script. To save it to `~/.acme.sh/account.conf` (and for subsequent acme.sh executions) just execute following before first execution of acme.sh script.
+```sh
+export WEDOS_Username=<your user name to login to wedos web account>
+export WEDOS_Wapipass=<your WAPI passwords you setup using wedos web pages>
+```
+
+Then you can issue a certificates:
+```sh
+./acme.sh --issue --dns dns_wedos -d "*.example.com" -d "examle.com"
+```
+
+If you face any bug, please use this [page](https://github.com/acmesh-official/acme.sh/issues/3166) to report it. But before reporting run the acme.sh with `--debug 2` switch and append full acme.sh output to the issue report. 
+
+Enjoy it.
+
+## 118. Use Websupport DNS API
+Obtain an api key and secret from https://admin.websupport.sk/en/auth/apiKey
+```sh
+export WS_ApiKey="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"
+export WS_ApiSecret="xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+```
+
+To issue a cert:
+```sh
+./acme.sh --issue --dns dns_websupport -d "*.example.com" -d "examle.com"
+```
+
+Report any issues to https://github.com/akulumbeg/acme.sh/issues
+
+## 119. Use infomaniak.com API
+
+Infomaniak hosts a large number of domains and other hosted services.
+Create a token with Domain scope in the API dashboard at
+https://manager.infomaniak.com/v3/<account_id>/api/dashboard
+and export it as an environment variable:
+
+```sh
+export INFOMANIAK_API_TOKEN=xxx
+./acme.sh --issue --dns dns_infomaniak -d example.com -d www.example.com
+```
+
+Please report any issue to https://github.com/acmesh-official/acme.sh/issues/3188
+
+## 120. Use bookmyname.com API
+
+Bookmyname hosts domains and has a small API.
+
+Export your login/pass as an environment variable:
+
+```sh
+export BOOKMYNAME_USERNAME=xxx
+export BOOKMYNAME_PASSWORD=yyy
+./acme.sh --issue --dns dns_bookmyname --dnssleep 600 -d example.com -d www.example.com
+```
+
+Please report any issue to https://github.com/acmesh-official/acme.sh/issues/3209
+
+## 121. Use anexia.com CloudDNS API
+
+For DNS records managed via https://engine.anexia-it.com/clouddns
+
+Export your token as an environment variable:
+
+```sh
+export ANX_Token='XXXXXXXXXXXXXXXXXXX'
+./acme.sh --issue --dns dns_anx -d example.com -d www.example.com
+```
+Please report any issue to https://github.com/acmesh-official/acme.sh/issues/3238
+
+## 122. Use Synology DSM Synology DNS Server API
+Note that in order the script to be working properly acme.sh should be installed on Synology itself.
+
+To issue a cert:
+```sh
+./acme.sh --issue --dns dns_synology_dsm -d example.com -d www.example.com
+```
+To issue a wildcard cert:
+```
+./acme.sh --issue --dns dns_synology_dsm -d example.com -d *.example.com
+```
+You can find more details [here](https://github.com/arabezar/acme.sh/wiki)
+
+Please report any issue [here](https://github.com/acmesh-official/acme.sh/issues/3248)
+
+## 123. Use HuaweiCloud API
+Export your credentials as an environment variable:
+
+About "DomainName" parameters see: https://support.huaweicloud.com/api-iam/iam_01_0006.html
+
+```sh
+export HUAWEICLOUD_Username=<Your Username> # IAM Username
+export HUAWEICLOUD_Password=<Your Password>
+export HUAWEICLOUD_DomainName=<Your DomainName>
+```
+
+To issue a cert:
+```sh
+./acme.sh --issue --dns dns_huaweicloud -d example.com -d www.example.com
+```
+To issue a wildcard cert:
+```sh
+./acme.sh --issue --dns dns_huaweicloud -d example.com -d *.example.com
+```
+
+## 124. Use Simply.com API
+Export your credentials, you will find your API key by logging in to your Simply.com account [here](https://www.simply.com/controlpanel/account/):
+
+```sh
+export SIMPLY_AccountName=<Your accountname>
+export SIMPLY_ApiKey=<Your API-key>
+```
+
+To issue a cert:
+```sh
+./acme.sh --issue --dns dns_simply -d example.com -d www.example.com
+```
+To issue a wildcard cert:
+```sh
+./acme.sh --issue --dns dns_simply -d example.com -d *.example.com
+```
+
+## 125. Use World4You API
+Export your credentials as an environment variable:
+
+```sh
+export WORLD4YOU_USERNAME=<customer-id>
+export WORLD4YOU_PASSWORD=<password>
+```
+
+To issue a cert:
+```sh
+./acme.sh --issue --dns dns_world4you -d example.com -d www.example.com
+```
+To issue a wildcard cert:
+```sh
+./acme.sh --issue --dns dns_world4you -d example.com -d *.example.com
+```
+
+## 126. Use Scaleway API
+
+First, you'll need to retrieve your [Api Key](https://www.scaleway.com/en/docs/generate-api-keys/)
+
+```sh
+export SCALEWAY_API_TOKEN='xxx'
+```
+
+To issue a cert run:
+
+```sh
+./acme.sh --issue --dns dns_scaleway -d example.com -d www.example.com
+```
+
+Please report any issue [here](https://github.com/acmesh-official/acme.sh/issues/3295)
+
+## 127 First you need to login to your LS account to get your API Key.
+
+```sh
+export LS_Key="KEY"
+```
+
+Ok, let's issue a cert now:
+```sh
+./acme.sh --issue --dns dns_ls -d example.com -d www.example.com
+```
+
+## 128. Use RackCorp API
+Export your credentials as an environment variable:
+```sh
+export RACKCORP_APIUUID="UUIDHERE"
+export RACKCORP_APISECRET="SECRETHERE"
+```
+To issue a cert:
+```sh
+./acme.sh --issue --dns dns_rackcorp -d example.com -d www.example.com
+```
+To issue a wildcard cert:
+```sh
+./acme.sh --issue --dns dns_rackcorp -d example.com -d *.example.com
+```
+
 ## 129. Using the IONOS domain API
 
 Read [Getting Started](https://developer.hosting.ionos.de/docs/getstarted) to learn how to create an API key.
