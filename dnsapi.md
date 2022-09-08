@@ -3033,12 +3033,3 @@ For more details, please check our sample script: [dns_myapi.sh](https://github.
 
 See:  [DNS API Dev Guide](https://github.com/Neilpang/acme.sh/wiki/DNS-API-Dev-Guide)
 
-
-
------------------------------------
-
-**More APIs coming soon...**
-
-# Use lexicon DNS API
-
-[How to use lexicon DNS API](https://github.com/Neilpang/acme.sh/wiki/How-to-use-lexicon-DNS-API)
