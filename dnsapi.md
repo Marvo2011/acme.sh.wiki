@@ -15,6 +15,302 @@ export CF_Key="sdfsdfsdfljlbjkljlkjsdfoiwje"
 export CF_Email="xxxx@sss.com"
 ```
 
+## 76. Use Schlundtech
+
+[Schlundtech](https://www.schlundtech.de/) offers an [xml api](https://www.schlundtech.de/services/xml-gateway/)  with your standard login credentials, set them like so:
+
+```sh
+export SCHLUNDTECH_USER="yourusername"
+export SCHLUNDTECH_PASSWORD="password"
+```
+
+Then you can issue your certificates with:
+
+```sh
+./acme.sh --issue --dns dns_schlundtech -d example.com -d www.example.com
+```
+
+The `SCHLUNDTECH_USER` and `SCHLUNDTECH_PASSWORD` settings will be saved in `~/.acme.sh/account.conf` and will be reused when needed.
+
+If you find any bugs of Schlundtech.de API, please report here: https://github.com/Neilpang/acme.sh/issues/2246
+
+## 77. Use your one.com credentials as you would login into the control panel.
+
+```sh
+export ONECOM_User="sdfsdfsdfljlbjkljlkjsdfoiwje"
+export ONECOM_Password="xxxx@sss.com"
+```
+
+Ok, let's issue a cert now:
+```sh
+./acme.sh --issue --dns dns_one -d example.com -d www.example.com
+```
+
+Note:
+It's no longer possible to add TXT Records with the Name "_acme-challenge" to the base Domain.  
+To override the fallback value, you must use a CNAME and proxy it.  
+For example:  
+CNAME _acme-challenge.yourdomain.com => proxy_acme-challenge.yourdomain.com  
+The TXT Records have to be created on proxy_acme-challenge.yourdomain.com  
+Since the default CNAME TTL is 3600 seconds, it is recommended to leave the CNAME record.  
+But if you would like to use the build-in SSL (for your Web-Site etc.) from one.com, you have to delete the Record. 
+
+You can set "ONECOM_KeepCnameProxy" to keep the CNAME record.
+
+```sh
+export ONECOM_KeepCnameProxy=1
+```
+
+By default the CNAME record will be removed.
+
+The `ONECOM_User`,`ONECOM_Password` and `ONECOM_KeepCnameProxy` will be saved in `~/.acme.sh/account.conf` and will be reused when needed.
+
+If you find any bugs of one.com dns API, please report here: https://github.com/Neilpang/acme.sh/issues/2103
+
+## 78. Use acmeproxy DNS API
+
+[Acmeproxy](https://github.com/mdbraber/acmeproxy/) can be used to as a single host in your network to request certificates through a DNS API. Clients can connect with one single host (the acmeproxy) so you don't need to store your DNS API credentials on every single host that wants to request a certificate.
+
+```sh
+export ACMEPROXY_ENDPOINT="https://acmeproxy.yourhost.com:9096"
+export ACMEPROXY_USERNAME="username"
+export ACMEPROXY_PASSWORD="password"
+```
+
+Then you can issue your certificates with:
+
+```sh
+./acme.sh --issue --dns dns_acmeproxy -d example.com -d www.example.com
+```
+
+The `ACMEPROXY_ENDPOINT`, `ACMEPROXY_USERNAME` and `ACMEPROXY_PASSWORD` settings will be saved in `~/.acme.sh/account.conf` and will be reused when needed.
+
+If you find any bugs of acmeproxy DNS API, please report here: https://github.com/Neilpang/acme.sh/issues/2251
+
+## 79. Use internetbs.net API
+
+Create an API token in your internetbs.net account.
+
+Set your API token:
+```sh
+export INTERNETBS_API_KEY="..."
+export INTERNETBS_API_PASSWORD="..."
+```
+
+To issue a certificate run:
+```sh
+./acme.sh --issue --dns dns_internetbs -d example.com -d www.example.com
+```
+
+The `INTERNETBS_API_KEY` and `INTERNETBS_API_PASSWORD` will be saved in `~/.acme.sh/account.conf` and will be reused when needed.
+
+If you find any bugs of internetbs.net API, please report here: https://github.com/Neilpang/acme.sh/issues/2261
+
+## 80. Use durabledns.com API
+
+Create an API token in your durabledns.com account.
+
+Set your API token:
+```sh
+export DD_API_User="..."
+export DD_API_Key="..."
+```
+
+To issue a certificate run:
+```sh
+./acme.sh --issue --dns dns_durabledns -d example.com -d '*.example.com'
+```
+
+The `DD_API_User` and `DD_API_Key` will be saved in `~/.acme.sh/account.conf` and will be reused when needed.
+
+If you find any bugs of durabledns.com API, please report here: https://github.com/Neilpang/acme.sh/issues/2281
+
+
+## 81. Use reg.ru API
+
+Set your API credentials:
+```sh
+export REGRU_API_Username='test'
+export REGRU_API_Password='test'
+```
+
+To issue a certificate run:
+```sh
+./acme.sh --issue --dns dns_regru -d 'example.com' -d '*.example.com'
+```
+
+The `REGRU_API_Username` and `REGRU_API_Password` will be saved in `~/.acme.sh/account.conf` and will be reused when needed.
+
+If you find any bugs of reg.ru API, please report here: [Issue #2336](../issues/2336)
+
+RU:
+
+Установите свои учетные данные API:
+
+В [Настройки API](https://www.reg.ru/user/account/#/settings/api/) для авторизации устанавливаем пароль в настройках "Альтернативный пароль", и добавляем IP в "Диапазоны IP-адресов" для избежание ошибки
+```
+response='{
+   "charset" : "utf-8",
+   "error_code" : "ACCESS_DENIED_FROM_IP",
+   "error_params" : {
+      "command_name" : "service/get_list"
+   },
+   "error_text" : "Access to API from this IP denied",
+   "messagestore" : null,
+   "result" : "error"
+}'
+```
+Диапазоны IP-адресов
+acme-v02.api.letsencrypt.org - `172.65.32.248` для получения SSL и api.reg.ru - `194.58.116.30` для тхт записи _acme-challenge
+
+Для авторизатции в API выполните:
+```sh
+export REGRU_API_Username='водим свой логин для входа на REG.RU'
+export REGRU_API_Password='водим пароль каторый настроили в настройках API для авторизации'
+```
+Для получения сертификата выполните:
+```sh
+./acme.sh --issue --dns dns_regru -d 'example.com' -d '*.example.com'
+```
+Настройки для авторизации `REGRU_API_Username` и `REGRU_API_Password` будут сохранены в `~/.acme.sh/account.conf` и будут использоваться повторно при необходимости из конфига acme.
+
+Если вы обнаружите какие-либо ошибки в API reg.ru, сообщите об этом здесь: [Issue #2336](../issues/2336)
+
+## 82. Use Vultr DNS API to automatically issue cert
+
+You'll need an API key for your Vultr account which you can find [under the Account settings](https://my.vultr.com/settings/#settingsapi) and you'll want to ensure the API key is allowed for any IPs you might be using acme.sh with.
+
+Vultr supports creating sub-accounts with limited permissions, and it's a good idea to create a sub-account with only the 'Manage DNS' permission and use an API key from that sub-account.
+
+```sh
+export VULTR_API_KEY="<Your API key>"
+```
+
+To issue a cert:
+
+```sh
+./acme.sh --issue --dns dns_vultr -d example.com -d www.example.com
+```
+
+The `VULTR_API_KEY` will be saved in `~/.acme.sh/account.conf` and will be reused when needed.
+
+If you find any bugs of Vultr API, please report here: [Issue #2374](../../issues/2374)
+
+
+
+## 83. Use jdcloud.com DNS API to automatically issue cert
+
+支持京东云 jdcloud.com 的免费dns服务.  请先登陆控制台获取 api key id 和 api key secret:
+
+https://uc.jdcloud.com/account/accesskey
+
+```sh
+export JD_ACCESS_KEY_ID="sdfsdfsdfljlbjkljlkjsdfoiwje"
+export JD_ACCESS_KEY_SECRET="xxxxxxx"
+```
+
+然后生成证书:
+
+```sh
+./acme.sh --issue --dns dns_jd  -d example.com -d www.example.com
+```
+
+`JD_ACCESS_KEY_ID` 和 `JD_ACCESS_KEY_SECRET` 会自动保存在这里 `~/.acme.sh/account.conf`, 下次再生成证书时, 可以自动重用.
+
+高级选项:
+1. 默认使用的是 `cn-north-1` 区域. 目前不需要改动, 如果需要改的话, 再生成证书之前执行:
+```sh
+export JD_REGION="cn-north-1" # 这里写你要改的区域
+```
+
+有 bug 的话可以报到这里: https://github.com/Neilpang/acme.sh/issues/2388
+
+
+## 84. Use hexonet.com DNS API to automatically issue a cert
+
+Create a role user in your Account -> Settings -> ShareAccess
+
+Set the Access Control like bellow:
+```
+QueryDNSZoneRRList(dnszone=*):ALLOW
+UpdateDNSZone():ALLOW
+```
+
+Remember the role id and role password.
+
+```sh
+export Hexonet_Login='username!roleId'
+export Hexonet_Password="role password"
+```
+
+For example:
+My user name is `neilpang`, my role id is: `testid`. So I use the following format:
+
+```sh
+export Hexonet_Login='neilpang!testid'
+```
+
+
+To issue a cert:
+
+```sh
+./acme.sh --issue --dns dns_hexonet  -d example.com -d www.example.com
+```
+
+The `Hexonet_Login` and `Hexonet_Password` will be saved in `~/.acme.sh/account.conf` and will be reused when needed.
+
+If you find any bugs, please report here:
+
+https://github.com/Neilpang/acme.sh/issues/2389
+
+
+## 85. Use Domeneshop DNS API to automatically issue a cert
+
+You'll have to get a Domeneshop API key and secret (https://api.domeneshop.no/docs/).
+
+```sh
+export DOMENESHOP_Token="1234567890"
+export DOMENESHOP_Secret="1234567890abcdefghijklmnopqrstuvw"
+```
+
+Ok, let's issue a cert now:
+```sh
+./acme.sh --issue --dns dns_domeneshop -d example.com -d www.example.com
+```
+
+The `DOMENESHOP_Token` and `DOMENESHOP_Secret` will be saved in `~/.acme.sh/account.conf` and will be reused when needed.
+
+If you find any bugs, please report here:
+
+https://github.com/Neilpang/acme.sh/issues/2457
+
+
+## 86. Use OPNsense embedded API to automatically issue cert
+
+First you need to login to your OPNsense account and create an API Key for a user with access to the Bind service.
+
+https://docs.opnsense.org/development/api.html
+
+```sh
+export OPNs_Host="opnsense.example.com"
+export OPNs_Port="443"
+export OPNs_Key="qocfU9RSbt8vTIBcnW8bPqCrpfAHMDvj5OzadE7Str+rbjyCyk7u6yMrSCHtBXabgDDXx/dY0POUp7ZA"
+export OPNs_Token="pZEQ+3ce8dDlfBBdg3N8EpqpF5I1MhFqdxX06le6Gl8YzyQvYCfCzNaFX9O9+IOSyAs7X71fwdRiZ+Lv"
+export OPNs_Api_Insecure=0
+```
+
+Ok, let's issue a cert now:
+```sh
+./acme.sh --issue --dns dns_opnsense -d example.com -d www.example.com
+```
+
+The `OPNs_Host`, `OPNs_Port`, `OPNs_Key`, `OPNs_Token` and `OPNs_Api_Insecure` will be saved in `~/.acme.sh/account.conf` and will be reused when needed.
+
+If you find any bugs, please report here:
+
+https://github.com/Neilpang/acme.sh/issues/2480
+
+
 ### Using the new cloudflare api token, you will get this after normal login and  scroll down on dashboard and copy credentials. 
 ```sh
 export CF_Token="sdfsdfsdfljlbjkljlkjsdfoiwje"
